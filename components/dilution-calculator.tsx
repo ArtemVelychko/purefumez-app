@@ -10,6 +10,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Calculator } from "lucide-react";
+import { formatAmount } from "@/lib/utils";
 
 const DilutionCalculator = () => {
   const [startingDilution, setStartingDilution] = useState<string>("");
@@ -51,7 +52,7 @@ const DilutionCalculator = () => {
     const solventQuantity = quantity - materialNeeded;
 
     setResult(
-      `To create ${quantity} grams of material at ${desired}% dilution, you need to add ${solventQuantity.toFixed(2)} grams of solvent to ${materialNeeded.toFixed(2)} grams of material.`
+      `To create ${quantity} grams of material at ${desired}% dilution, you need to add ${formatAmount(solventQuantity)} grams of solvent to ${formatAmount(materialNeeded)} grams of material.`
     );
   };
 
@@ -72,6 +73,7 @@ const DilutionCalculator = () => {
             <Input
               id="startingDilution"
               type="number"
+              step="any"
               value={startingDilution}
               onChange={(e) => setStartingDilution(e.target.value)}
               placeholder="e.g., 100"
@@ -82,6 +84,7 @@ const DilutionCalculator = () => {
             <Input
               id="desiredDilution"
               type="number"
+              step="any"
               value={desiredDilution}
               onChange={(e) => setDesiredDilution(e.target.value)}
               placeholder="e.g., 10"

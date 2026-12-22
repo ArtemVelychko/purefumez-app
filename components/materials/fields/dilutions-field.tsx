@@ -7,11 +7,42 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlusIcon, MinusIcon } from "lucide-react";
+import { useState } from "react";
 
 interface DilutionsFieldProps {
   dilutions: number[];
   onChange: (dilutions: number[]) => void;
 }
+
+// Holds the typed text while editing, so partial entries such as "0.000" are not
+// rewritten to "0". Only values above 0 are saved.
+const DilutionInput = ({
+  dilution,
+  onCommit,
+}: {
+  dilution: number;
+  onCommit: (dilution: number) => void;
+}) => {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  return (
+    <Input
+      type="number"
+      placeholder="Dilution"
+      min={0}
+      max={100}
+      step="any"
+      value={draft ?? `${dilution}`}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const newValue = Number(e.target.value);
+        if (newValue > 0) onCommit(Math.min(100, newValue));
+      }}
+      onBlur={() => setDraft(null)}
+      className="-webkit-inner-spin-button: pr-8"
+    />
+  );
+};
 
 export const DilutionsField: React.FC<DilutionsFieldProps> = ({
   dilutions,
@@ -36,31 +67,13 @@ export const DilutionsField: React.FC<DilutionsFieldProps> = ({
           {dilutions.map((dilution, index) => (
             <div key={index} className="flex items-center">
               <div className="relative flex-1">
-                <Input
-                  type="number"
-                  placeholder="Dilution"
-                  min={0}
-                  max={100}
-                  value={`${dilution}`}
-                  onChange={(e) => {
-                    const newValue =
-                      e.target.value === ""
-                        ? 0
-                        : Math.min(100, Math.max(0, Number(e.target.value)));
+                <DilutionInput
+                  dilution={dilution}
+                  onCommit={(newValue) => {
                     const newDilutions = [...dilutions];
                     newDilutions[index] = newValue;
                     onChange(newDilutions);
                   }}
-                  onBlur={(e) => {
-                    const newValue = Math.min(
-                      100,
-                      Math.max(0, Number(e.target.value))
-                    );
-                    const newDilutions = [...dilutions];
-                    newDilutions[index] = newValue;
-                    onChange(newDilutions);
-                  }}
-                  className="-webkit-inner-spin-button: pr-8"
                 />
                 <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                   <span className="text-sm text-muted-foreground">%</span>

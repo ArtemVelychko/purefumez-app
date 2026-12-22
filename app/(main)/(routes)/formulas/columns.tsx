@@ -1,3 +1,4 @@
+import { formatAmount } from "@/lib/utils";
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -98,7 +99,7 @@ export const columns: ColumnDef<Formula>[] = [
     ),
     cell: ({ row }) => {
       const concentration = row.getValue("concentration");
-      return concentration ? `${concentration}%` : "N/A";
+      return concentration ? `${formatAmount(concentration as number)}%` : "N/A";
     },
   },
   // Add more columns as needed for formula-specific data

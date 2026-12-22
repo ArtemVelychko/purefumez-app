@@ -44,7 +44,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
+import { cn, formatAmount, roundPercent } from "@/lib/utils";
 import {
   HoverCard,
   HoverCardContent,
@@ -228,7 +228,7 @@ export const AccordPage = ({ initialData, preview }: ToolbarProps) => {
 
   const finalDilution =
     totalWeight > 0
-      ? roundToThousandths(
+      ? roundPercent(
           (materialsInFormula.reduce(
             (sum, material) =>
               sum + material.weight * (material.dilution / 100),
@@ -286,7 +286,7 @@ export const AccordPage = ({ initialData, preview }: ToolbarProps) => {
       setDilutionScaleOpen(false);
       setDilutionScaleValue("");
     } else {
-      alert("Please enter a valid dilution percentage (1-100).");
+      alert("Please enter a valid dilution percentage (above 0, up to 100).");
     }
   };
 
@@ -777,7 +777,7 @@ export const AccordPage = ({ initialData, preview }: ToolbarProps) => {
                               className="font-bold"
                               disabled={totalMaterialWeight === 0 || preview}
                             >
-                              {finalDilution.toFixed(2)}%
+                              {formatAmount(finalDilution)}%
                             </Button>
                           </DialogTrigger>
                           <DialogContent className="sm:max-w-[225px]">
@@ -789,6 +789,7 @@ export const AccordPage = ({ initialData, preview }: ToolbarProps) => {
                             <div className="flex flex-col space-y-4">
                               <Input
                                 id="dilutionScaleInput"
+                                step="any"
                                 type="number"
                                 min={0}
                                 value={dilutionScaleValue}

@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { cn, formatAmount, roundPercent } from "@/lib/utils";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import Image from "next/image";
 import { useUser, SignInButton } from "@clerk/nextjs";
@@ -200,7 +200,7 @@ export const FormulaPage = ({ initialData, preview }: FormulaProps) => {
       {
         accord: accord._id,
         weight: 0,
-        dilution: accord.concentration || 100,
+        dilution: accord.concentration ?? 100,
       },
     ]);
   };
@@ -249,7 +249,7 @@ export const FormulaPage = ({ initialData, preview }: FormulaProps) => {
 
   const finalDilution =
     totalWeight > 0
-      ? roundToThousandths(
+      ? roundPercent(
           ((materialsInFormula.reduce(
             (sum, material) =>
               sum + material.weight * (material.dilution / 100),
@@ -311,7 +311,7 @@ export const FormulaPage = ({ initialData, preview }: FormulaProps) => {
       setDilutionScaleOpen(false);
       setDilutionScaleValue("");
     } else {
-      alert("Please enter a valid dilution percentage (1-100).");
+      alert("Please enter a valid dilution percentage (above 0, up to 100).");
     }
   };
 
@@ -653,7 +653,7 @@ export const FormulaPage = ({ initialData, preview }: FormulaProps) => {
                             )}
                           </TableCell>
                           <TableCell className="text-sm p-4 align-middle">
-                            {accord.concentration}%
+                            {formatAmount(accord.concentration ?? 100)}%
                           </TableCell>
                           <TableCell className="text-sm p-4 align-middle">
                             {totalWeight > 0
@@ -782,7 +782,7 @@ export const FormulaPage = ({ initialData, preview }: FormulaProps) => {
                               className="font-bold"
                               disabled={totalMaterialWeight === 0 || preview}
                             >
-                              {finalDilution.toFixed(2)}%
+                              {formatAmount(finalDilution)}%
                             </Button>
                           </DialogTrigger>
                           <DialogContent className="sm:max-w-[225px]">
@@ -794,6 +794,7 @@ export const FormulaPage = ({ initialData, preview }: FormulaProps) => {
                             <div className="flex flex-col space-y-4">
                               <Input
                                 id="dilutionScaleInput"
+                                step="any"
                                 type="number"
                                 min={0}
                                 value={dilutionScaleValue}
